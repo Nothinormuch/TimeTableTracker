@@ -29,6 +29,8 @@
     <string name="detail_faculty">Faculty</string>
     <string name="detail_code">Course code</string>
     <string name="detail_link">Open meeting link</string>
+    <string name="detail_copy_link">Copy meeting link</string>
+    <string name="msg_link_copied">Meeting link copied to clipboard.</string>
     <string name="detail_close">Close</string>
     <string name="detail_unspecified">Not specified</string>
 

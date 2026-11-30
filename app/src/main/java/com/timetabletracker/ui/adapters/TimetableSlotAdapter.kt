@@ -1,11 +1,15 @@
 package com.timetabletracker.ui.adapters
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,6 +18,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.timetabletracker.R
 import com.timetabletracker.data.api.models.DisplaySlot
 import com.timetabletracker.data.api.models.SlotChangeStatus
+import com.timetabletracker.databinding.DialogSlotDetailsBinding
 import com.timetabletracker.databinding.ItemTimetableSlotBinding
 
 /**
@@ -169,21 +174,38 @@ class TimetableSlotAdapter :
                 }
             }
 
-            MaterialAlertDialogBuilder(context)
+            val dialogBinding = DialogSlotDetailsBinding.inflate(LayoutInflater.from(context))
+            dialogBinding.tvSlotDetails.text = message
+
+            val dialog = MaterialAlertDialogBuilder(context)
                 .setTitle(module?.moduleName?.ifBlank { null } ?: context.getString(R.string.app_name))
-                .setMessage(message)
+                .setView(dialogBinding.root)
                 .setPositiveButton(R.string.detail_close, null)
-                .apply {
-                    if (meetingLink != null) {
-                        setNeutralButton(R.string.detail_link) { _, _ ->
-                            context.startActivity(
-                                Intent(Intent.ACTION_VIEW, Uri.parse(meetingLink))
-                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            )
-                        }
-                    }
+                .create()
+
+            if (meetingLink != null) {
+                dialogBinding.layoutMeetingActions.visibility = View.VISIBLE
+                dialogBinding.btnOpenMeeting.setOnClickListener {
+                    dialog.dismiss()
+                    context.startActivity(
+                        Intent(Intent.ACTION_VIEW, Uri.parse(meetingLink))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
                 }
-                .show()
+                dialogBinding.btnCopyMeeting.setOnClickListener {
+                    val clipboard =
+                        context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(
+                        ClipData.newPlainText(
+                            context.getString(R.string.detail_link),
+                            meetingLink
+                        )
+                    )
+                    Toast.makeText(context, R.string.msg_link_copied, Toast.LENGTH_SHORT).show()
+                }
+            }
+
+            dialog.show()
         }
 
         /** Converts "09:00 AM" → "09:00" for a compact, sortable display. */
